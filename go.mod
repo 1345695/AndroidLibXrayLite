@@ -8,7 +8,7 @@ require (
 	golang.org/x/mobile v0.0.0-20260410095206-2cfb76559b7b
 )
 
-replace github.com/xtls/xray-core => github.com/1345695/Xray-core v0.0.0-20261128124948-c2cfa04282e8
+replace github.com/xtls/xray-core => github.com/1345695/Xray-core v0.0.0-20261202074308-e92cc4817925
 
 require (
 	github.com/ghodss/yaml v1.0.1-0.20220118164431-d8423dcdf344 // indirect
@@ -60,5 +60,5 @@ require (
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 	layeh.com/gopher-luar v1.0.11 // indirect
-	lukechampine.com/blake3 v1.5.1 // indirect
+	lukechampine.com/blake3 v1.5.3 // indirect
 )

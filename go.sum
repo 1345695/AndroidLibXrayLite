@@ -1,5 +1,5 @@
-github.com/1345695/Xray-core v0.0.0-20261128124948-c2cfa04282e8 h1:kDcU8s9NPSzhu6c65ZFwssx8byrPjYMkRQYPRvTjjSc=
-github.com/1345695/Xray-core v0.0.0-20261128124948-c2cfa04282e8/go.mod h1:vE3mewSE/byCjql9p+TZdpKAypT7dWP2sN5AYZLByKY=
+github.com/1345695/Xray-core v0.0.0-20261202074308-e92cc4817925 h1:NM1gNCXjFnOLjHt3V0m8c+PpdaSQNM0wgJUjmNgxsSg=
+github.com/1345695/Xray-core v0.0.0-20261202074308-e92cc4817925/go.mod h1:hRVbFFiaHPJ4WY+YhrnVaWFb0sfF5AMdgaWR96Ke1mA=
 github.com/apernet/quic-go v0.65.1-0.20261109005002-2895f039137a h1:uCIlOCbXUtBkFk47HxIkQieCkV+zKv5VCDawLtj3Pkc=
 github.com/apernet/quic-go v0.65.1-0.20261109005002-2895f039137a/go.mod h1:J7UZVOMF2M1LiE3iiUZWPuy8YCPAcLJOwVURrfJCvc0=
 github.com/chzyer/logex v1.1.10/go.mod h1:+Ywpsq7O8HXn0nuIou7OrIPyXbp3wmkHB+jjWRnGsAI=
@@ -151,5 +151,5 @@ gvisor.dev/gvisor v0.0.0-20260122175437-89a5d21be8f0 h1:Lk6hARj5UPY47dBep70OD/TI
 gvisor.dev/gvisor v0.0.0-20260122175437-89a5d21be8f0/go.mod h1:QkHjoMIBaYtpVufgwv3keYAbln78mBoCuShZrPrer1Q=
 layeh.com/gopher-luar v1.0.11 h1:8zJudpKI6HWkoh9eyyNFaTM79PY6CAPcIr6X/KTiliw=
 layeh.com/gopher-luar v1.0.11/go.mod h1:TPnIVCZ2RJBndm7ohXyaqfhzjlZ+OA2SZR/YwL8tECk=
-lukechampine.com/blake3 v1.5.1 h1:ITRyxe0LlLZcPUWOZ3Taz8mbug/ptn7jbbeeij5ZiPo=
-lukechampine.com/blake3 v1.5.1/go.mod h1:QFosUxmjB8mnrWFSNwKmvxHpfY72bmD2tQ0kBMM3kwo=
+lukechampine.com/blake3 v1.5.3 h1:q4Ru9Zisjt/knP3KQYuk63VDPnREbSOA6cuL6UwrDlI=
+lukechampine.com/blake3 v1.5.3/go.mod h1:+mObCTICmKFFJzAZ+4qqw23+LrWOuO+Zfj3DQiNQFXs=
