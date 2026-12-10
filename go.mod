@@ -1,6 +1,6 @@
 module github.com/2dust/AndroidLibXrayLite
 
-go 1.27
+go 1.27.5
 
 require (
 	github.com/apernet/quic-go v0.65.1-0.20261109005002-2895f039137a
@@ -60,3 +60,5 @@ require (
 	layeh.com/gopher-luar v1.0.11 // indirect
 	lukechampine.com/blake3 v1.5.3 // indirect
 )
+
+replace github.com/xtls/xray-core => github.com/1345695/Xray-core v0.0.0-20261227083037-440e36096faa
