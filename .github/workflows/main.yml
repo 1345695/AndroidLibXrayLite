@@ -20,6 +20,8 @@ jobs:
 
     - name: Checkout repository
       uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
       
     - name: Setup Golang
       uses: actions/setup-go@v6
@@ -62,10 +64,24 @@ jobs:
         path: |
           ${{ github.workspace }}/libv2ray*r
 
+    - name: Resolve release tag
+      id: release_tag
+      if: github.event.inputs.release_tag != ''
+      run: |
+        if ! TAG=$(git describe --tags --exact-match 2>/dev/null); then
+          TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+        fi
+        if [ -z "$TAG" ]; then
+          TAG="xray-core-$(git rev-parse --short=12 HEAD)"
+        fi
+        echo "Resolved release tag: $TAG"
+        echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
     - name: Upload AndroidLibXrayLite to release
       if: github.event.inputs.release_tag != ''
       uses: svenstaro/upload-release-action@v2
       with:
         file: ./libv2ray*r
-        tag: ${{ github.event.inputs.release_tag }}
+        tag: ${{ steps.release_tag.outputs.tag }}
         file_glob: true
+        overwrite: true
