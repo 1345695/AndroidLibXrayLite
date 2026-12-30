@@ -93,6 +93,7 @@ jobs:
         if: env.needs_update == 'true'
         uses: stefanzweifel/git-auto-commit-action@v5.1.0
         with:
+          branch: xray-fork
           commit_message: Update 1345695/Xray-core to ${{ env.LATEST_TAG_NAME }}
           tagging_message: ${{ env.LATEST_TAG_NAME }}
 
