@@ -5,73 +5,86 @@ on:
     - cron: '0 0 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+  actions: write
+
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout our repository
-        uses: actions/checkout@v5
+      - name: Checkout xray-fork branch
+        uses: actions/checkout@v6
         with:
+          ref: xray-fork
           fetch-depth: '0'
 
-      - name: Fetch latest release tag from external repository
-        id: fetch-release
+      - name: Fetch latest commit from fork
+        id: fetch-commit
         run: |
-          EXTERNAL_REPO="XTLS/Xray-core"
-          LATEST_TAG=$(curl -s https://api.github.com/repos/$EXTERNAL_REPO/tags | jq -r '.[0]')
-          LATEST_TAG_NAME=$(echo $LATEST_TAG | jq -r .name)
-          LATEST_TAG_SHA=$(echo $LATEST_TAG | jq -r .commit.sha)
-          echo "Latest tag from external repo: $LATEST_TAG_NAME"
+          EXTERNAL_REPO="1345695/Xray-core"
+          LATEST_SHA=$(git ls-remote "https://github.com/$EXTERNAL_REPO.git" refs/heads/main | cut -f1)
+          if [ -z "$LATEST_SHA" ]; then
+            echo "Failed to resolve latest commit from $EXTERNAL_REPO"
+            exit 1
+          fi
+          LATEST_TAG_NAME="xray-core-$(echo "$LATEST_SHA" | cut -c1-12)"
+          echo "Latest commit from $EXTERNAL_REPO: $LATEST_SHA"
           echo "LATEST_TAG_NAME=$LATEST_TAG_NAME" >> $GITHUB_ENV
-          echo "LATEST_TAG_SHA=$LATEST_TAG_SHA" >> $GITHUB_ENV
+          echo "LATEST_SHA=$LATEST_SHA" >> $GITHUB_ENV
 
-      - name: Fetch current repository release tag
-        id: fetch-current-tag
+      - name: Fetch current fork commit
+        id: fetch-current-commit
         run: |
-          CURRENT_TAG_NAME=$(git describe --tags --abbrev=0)
-          echo "Current tag in this repo: $CURRENT_TAG_NAME"
-          echo "CURRENT_TAG_NAME=$CURRENT_TAG_NAME" >> $GITHUB_ENV
+          CURRENT_SHA=$(sed -n 's|^replace github.com/xtls/xray-core => github.com/1345695/Xray-core v[^ ]*-\([0-9a-f]\{12\}\)$|\1|p' go.mod)
+          echo "Current Xray fork commit in go.mod: $CURRENT_SHA"
+          echo "CURRENT_SHA=$CURRENT_SHA" >> $GITHUB_ENV
 
-      - name: Compare tags
-        id: compare-tags
+      - name: Compare commits
+        id: compare-commits
         run: |
-          if [ "$LATEST_TAG_NAME" != "$CURRENT_TAG_NAME" ]; then
-              if [ "$(printf '%s\n' "$LATEST_TAG_NAME" "$CURRENT_TAG_NAME" | sort -V | tail -n1)" == "$CURRENT_TAG_NAME" ]; then 
-                echo "Upstream LATEST_TAG_NAME less than the CURRENT_TAG_NAME, no update needed."
-              else
-                echo "Tags are different. Updating..."
-                echo "needs_update=true" >> $GITHUB_ENV
-              fi
-          else
-            echo "Tags are the same. No update needed."
+          if [ -n "$CURRENT_SHA" ] && [ "${LATEST_SHA:0:12}" = "$CURRENT_SHA" ]; then
+            echo "Already using latest Xray fork commit, no update needed."
             echo "needs_update=false" >> $GITHUB_ENV
+          else
+            echo "New Xray fork commit detected. Updating..."
+            echo "needs_update=true" >> $GITHUB_ENV
           fi
 
       - name: Setup Golang
         if: env.needs_update == 'true'
-        uses: actions/setup-go@v5.4.0
+        uses: actions/setup-go@v6
         with:
           go-version: 'stable'
 
       - name: Update and commit changes
         if: env.needs_update == 'true'
+        env:
+          GOPRIVATE: github.com/1345695/Xray-core
+          GONOSUMDB: github.com/1345695/Xray-core
         run: |
-          # Sync Go version from upstream go.mod
-          EXTERNAL_REPO="XTLS/Xray-core"
-          GO_VERSION=$(curl -s https://raw.githubusercontent.com/$EXTERNAL_REPO/${{ env.LATEST_TAG_NAME }}/go.mod | awk '/^go / {print $2; exit}')
+          # Sync Go version from fork go.mod
+          EXTERNAL_REPO="1345695/Xray-core"
+          GO_VERSION=$(curl -fsSL "https://raw.githubusercontent.com/$EXTERNAL_REPO/$LATEST_SHA/go.mod" | awk '/^go / {print $2; exit}')
           if [ -n "$GO_VERSION" ]; then
             echo "Syncing Go version to $GO_VERSION"
             go mod edit -go=$GO_VERSION
           else
-            echo "Failed to detect Go version from upstream go.mod"
+            echo "Failed to detect Go version from fork go.mod"
           fi
 
-          go get github.com/xtls/xray-core@${{ env.LATEST_TAG_SHA }}
+          XRAY_VERSION=$(go list -m -f '{{.Version}}' "github.com/1345695/Xray-core@$LATEST_SHA")
+          if [ -z "$XRAY_VERSION" ]; then
+            echo "Failed to resolve pseudo-version for $LATEST_SHA"
+            exit 1
+          fi
+          echo "Resolved Xray fork version: $XRAY_VERSION"
+          go mod edit -replace="github.com/xtls/xray-core=github.com/1345695/Xray-core@$XRAY_VERSION"
           go get golang.org/x/mobile@latest
-          
+
           # Clean up and verify module dependencies
           go mod tidy -v
-          
+
           # Show changes
           git diff
 
@@ -80,18 +93,20 @@ jobs:
         if: env.needs_update == 'true'
         uses: stefanzweifel/git-auto-commit-action@v5.1.0
         with:
-          commit_message: Updating xray-core to ${{ env.LATEST_TAG_NAME }} ${{ env.LATEST_TAG_SHA }}
+          commit_message: Update 1345695/Xray-core to ${{ env.LATEST_TAG_NAME }}
           tagging_message: ${{ env.LATEST_TAG_NAME }}
 
       - name: Trigger build
         if: env.needs_update == 'true' && steps.auto-commit-action.outputs.changes_detected == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -X POST \
+          curl -fsS -X POST \
             -H "Accept: application/vnd.github.v3+json" \
-            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Authorization: token $GH_TOKEN" \
             https://api.github.com/repos/${{ github.repository }}/actions/workflows/main.yml/dispatches \
             -d "{
-              \"ref\": \"main\",
+              \"ref\": \"xray-fork\",
               \"inputs\": {
                 \"release_tag\": \"${{ env.LATEST_TAG_NAME }}\"
               }
