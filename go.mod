@@ -5,14 +5,13 @@ go 1.27.5
 require (
 	github.com/apernet/quic-go v0.65.1-0.20261109005002-2895f039137a
 	github.com/xtls/xray-core v1.260327.1-0.20261222153708-cb0b20ee851d
-	golang.org/x/mobile v0.0.0-20261117202452-47699113848a
+	golang.org/x/mobile v0.0.0-20261210021432-8278c22f72ca
 )
 
 require (
 	github.com/ghodss/yaml v1.0.1-0.20220118164431-d8423dcdf344 // indirect
 	github.com/google/btree v1.1.3 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674 // indirect
 	github.com/huin/goupnp v1.3.1 // indirect
 	github.com/jackpal/go-nat-pmp v1.1.0 // indirect
 	github.com/juju/ratelimit v1.0.2 // indirect
@@ -61,4 +60,4 @@ require (
 	lukechampine.com/blake3 v1.5.3 // indirect
 )
 
-replace github.com/xtls/xray-core => github.com/1345695/Xray-core v0.0.0-20261230183200-b5ebd6a3c420
+replace github.com/xtls/xray-core => github.com/1345695/Xray-core v0.0.0-20261231145000-2b7187d81946
